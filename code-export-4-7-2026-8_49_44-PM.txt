@@ -1,0 +1,129 @@
+user [icon: user, color: Green]{
+  id serial pk
+  firstName varchar(100) not null
+  lastName varchar(100)
+  phone varchar(15) unique not null
+  email varchar(255) unique not null
+  createdAt timestamp not null
+  updatedAt timestamp not null
+}
+
+client [icon: person, color: Black]{
+  id int pk
+  user_id int fk
+  age int not null
+  gender enum ['M', 'F', 'T']
+  weight int not null 
+  chest varchar not null
+  waist varchar not null
+  shoulders varchar not null
+  biceps varchar not null
+  thighCircumference varchar not null
+  musclePercentage int not null
+  fatPercentage int not null
+  plans int fk
+  consultation int fk
+  Subscription int fk
+}
+
+trainer [icon: person, color: Black]{
+  id int pk
+  user_id int fk
+  gender enum ['M','F','T']
+  plansUnder int fk
+  consultations int fk
+  subscribersSessions int fk
+}
+
+plans [icon:timer, colorMode: pastel, color: Black]{
+  id serial pk
+  name varchar(100)
+  description text
+  duration varchar(50)
+  trainerNotes text
+}
+
+liveSessionsSubscription[icon:watch, color: Black]{
+  id serial pk
+  moto varchar(100)
+  description text
+  duration varchar(50)
+}
+
+liveSessionCheckInsWeekly [icon: check]{
+  id int pk
+  subscription int fk
+  client_id int fk
+  trainer_id int fk
+  trainerNotes text
+  checkInDate date not null
+}
+
+consultations[icon: agent]{
+  id serial pk
+  duration time max(30 min)
+  client_id int fk
+  trainer_id int fk
+  trainerNotes text
+  scheduledAt timestamp not null
+}
+
+weightHistory[icon: weight]{
+  id int pk
+  client_id int fk
+  weight int not null
+  date date not null
+}
+
+bodyMeasurementHistory[icon:menu]{
+  id int pk
+  client_id int fk
+  chest varchar not null
+  waist varchar not null
+  shoulders varchar not null
+  biceps varchar not null
+  thighCircumference varchar not null
+  musclePercentage int not null
+  fatPercentage int not null
+  date date not null
+}
+
+trackDrishti[icon:eye]{
+  id int pk
+  client_id int fk
+  goal text not null
+  createdAt timestamp
+}
+
+payment [icon: credit-card] {
+  id serial pk
+  client_id int fk
+  amount decimal not null
+  status enum ['pending', 'paid', 'failed']
+  paidAt timestamp
+  plan_id int fk      
+  subscription_id int fk  
+  consultation_id int fk 
+  createdAt timestamp not null
+}
+
+
+
+user.id - client.user_id
+user.id - trainer.user_id
+client.plans - plans.id
+trainer.plansUnder < plans.id
+client.Subscription - liveSessionsSubscription.id
+trainer.subscribersSessions < liveSessionsSubscription.id
+liveSessionCheckInsWeekly.subscription - liveSessionsSubscription.id
+liveSessionCheckInsWeekly.client_id - client.id
+liveSessionCheckInsWeekly.trainer_id - trainer.id
+consultations.client_id - client.id
+consultations.trainer_id - trainer.id
+trackDrishti.client_id - client.id
+weightHistory.client_id - client.id
+bodyMeasurementHistory.client_id - client.id
+payment.client_id - client.id
+payment.plan_id - plans.id
+payment.subscription_id - liveSessionsSubscription.id
+payment.consultation_id - consultations.id
